@@ -1,0 +1,20 @@
+import 'dotenv/config';
+import { z } from 'zod';
+
+const Env = z.object({
+  PORT: z.coerce.number().default(8787),
+  DATABASE_URL: z.string().min(1),
+  REDIS_URL: z.string().default('redis://localhost:6379'),
+  ROBINHOOD_RPC_URL: z.string().url().default('https://rpc.mainnet.chain.robinhood.com'),
+  ROBINHOOD_CHAIN_ID: z.coerce.number().default(4663),
+  ROBINHOOD_LIVE_LAUNCHPAD: z.string().regex(/^0x[a-fA-F0-9]{40}$/).default('0x849038f8AB2fbb7364be0b682B2f9a4AD6a3E5bd'),
+  INDEXER_START_BLOCK: z.coerce.number().default(6271563),
+  INDEXER_POLL_MS: z.coerce.number().default(2000),
+  LIVEKIT_URL: z.string().optional(),
+  LIVEKIT_API_KEY: z.string().optional(),
+  LIVEKIT_API_SECRET: z.string().optional(),
+  CORS_ORIGIN: z.string().default('http://localhost:3000,https://live.petitionrh.com'),
+});
+
+export const config = Env.parse(process.env);
+export const corsOrigins = config.CORS_ORIGIN.split(',').map((x) => x.trim()).filter(Boolean);
