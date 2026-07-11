@@ -9,6 +9,9 @@ import { mountTradeRoutes } from './api/trades.js';
 import { mountStatsRoutes } from './api/stats.js';
 import { mountCtoRoutes } from './api/cto.js';
 import { attachChatServer } from './chat/server.js';
+import { ensureOperationalSchema } from './db/index.js';
+
+await ensureOperationalSchema();
 
 const app = express();
 app.use(helmet());

@@ -7,8 +7,11 @@ export const tokens = pgTable('tokens', {
   symbol: text('symbol').notNull(),
   deployTx: text('deploy_tx').notNull(),
   deployBlock: integer('deploy_block').notNull(),
+  factoryAddress: text('factory_address'),
   createdAt: timestamp('created_at').defaultNow().notNull(),
   imageURI: text('image_uri'),
+  poolAddress: text('pool_address'),
+  feeTier: integer('fee_tier'),
   graduated: boolean('graduated').default(false),
   graduationTx: text('graduation_tx'),
   marketCap: text('market_cap'),
@@ -16,17 +19,54 @@ export const tokens = pgTable('tokens', {
   volume24h: text('volume_24h'),
   holders: integer('holders'),
   lastTradeAt: timestamp('last_trade_at'),
-}, (table) => ({ symbolIdx: uniqueIndex('tokens_address_idx').on(table.address) }));
+}, (table) => ({ addressIdx: uniqueIndex('tokens_address_idx').on(table.address) }));
+
+export const indexerState = pgTable('indexer_state', {
+  key: text('key').primaryKey(),
+  value: text('value').notNull(),
+  updatedAt: timestamp('updated_at').defaultNow().notNull(),
+});
 
 export const trades = pgTable('trades', {
   id: serial('id').primaryKey(),
   tokenAddress: text('token_address').references(() => tokens.address),
+  poolAddress: text('pool_address'),
   type: text('type', { enum: ['buy', 'sell'] }).notNull(),
   trader: text('trader').notNull(),
   tokenAmount: text('token_amount').notNull(),
   ethAmount: text('eth_amount').notNull(),
   price: text('price').notNull(),
+  marketCap: text('market_cap'),
+  sqrtPriceX96: text('sqrt_price_x96'),
+  tick: integer('tick'),
+  liquidity: text('liquidity'),
   txHash: text('tx_hash').notNull().unique(),
+  blockNumber: integer('block_number').notNull(),
+  timestamp: timestamp('timestamp').defaultNow().notNull(),
+});
+
+export const liquidityPositions = pgTable('liquidity_positions', {
+  id: serial('id').primaryKey(),
+  tokenAddress: text('token_address').references(() => tokens.address),
+  poolAddress: text('pool_address'),
+  positionTokenId: text('position_token_id').notNull().unique(),
+  tickLower: integer('tick_lower').notNull(),
+  tickUpper: integer('tick_upper').notNull(),
+  liquidity: text('liquidity'),
+  amountTokenUsed: text('amount_token_used'),
+  graduatedPosition: boolean('graduated_position').default(false),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+});
+
+export const feeCollections = pgTable('fee_collections', {
+  id: serial('id').primaryKey(),
+  tokenAddress: text('token_address').references(() => tokens.address),
+  positionTokenId: text('position_token_id').notNull(),
+  creatorAmount0: text('creator_amount0').notNull(),
+  creatorAmount1: text('creator_amount1').notNull(),
+  platformAmount0: text('platform_amount0').notNull(),
+  platformAmount1: text('platform_amount1').notNull(),
+  txHash: text('tx_hash').notNull(),
   blockNumber: integer('block_number').notNull(),
   timestamp: timestamp('timestamp').defaultNow().notNull(),
 });

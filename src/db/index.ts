@@ -8,5 +8,16 @@ const pool = new pg.Pool({
   max: 10,
   ssl: process.env.NODE_ENV === 'production' ? { rejectUnauthorized: false } : undefined,
 });
+
+export async function ensureOperationalSchema() {
+  await pool.query(`ALTER TABLE tokens ADD COLUMN IF NOT EXISTS factory_address text`);
+  await pool.query(`CREATE INDEX IF NOT EXISTS tokens_factory_address_idx ON tokens(factory_address)`);
+  await pool.query(`CREATE TABLE IF NOT EXISTS indexer_state (
+    key text PRIMARY KEY,
+    value text NOT NULL,
+    updated_at timestamp NOT NULL DEFAULT now()
+  )`);
+}
+
 export const db = drizzle(pool, { schema });
 export { pool };
